@@ -39,11 +39,7 @@ const ProfilePage: React.FC = () => {
       try {
         const token = localStorage.getItem("token");
         if (!token) return navigate("/auth");
-        const res = await fetch("http://localhost:5000/api/auth/me", {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        if (!res.ok) throw new Error("Need auth");
-        const data = await res.json();
+        const data = await api.getMe();
         setCurrentUser(data);
         setFormData(prev => ({
           ...prev, name: data.name || "", email: data.email || "", phone: data.phone || ""
@@ -65,34 +61,11 @@ const ProfilePage: React.FC = () => {
     }));
   };
 
-  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const fd = new FormData();
-    fd.append("avatar", file);
-    
-    try {
-      const token = localStorage.getItem("token");
-      const res = await fetch("http://localhost:5000/api/auth/avatar", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-        body: fd
-      });
-      if (!res.ok) throw new Error("Ошибка загрузки");
-      const data = await res.json();
-      setCurrentUser((prev: any) => ({ ...prev, avatar_url: data.avatar_url }));
-      const userStr = localStorage.getItem("user");
-      if (userStr) {
-        const u = JSON.parse(userStr);
-        u.avatar_url = data.avatar_url;
-        localStorage.setItem("user", JSON.stringify(u));
-      }
-      setMsg("Аватар успешно обновлен");
-      setTimeout(()=>setMsg(""), 3000);
-    } catch (e: any) {
-      setErr(e.message);
-      setTimeout(()=>setErr(""), 3000);
-    }
+    setErr("Загрузка аватара недоступна в демо-версии");
+    setTimeout(() => setErr(""), 3000);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -100,32 +73,19 @@ const ProfilePage: React.FC = () => {
     setMsg(""); setErr("");
     
     try {
-      const token = localStorage.getItem("token");
-      
       if (formData.name !== currentUser.name || formData.phone !== currentUser.phone) {
-        const res = await fetch("http://localhost:5000/api/auth/me", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ name: formData.name, phone: formData.phone })
-        });
-        if (!res.ok) throw new Error("Ошибка обновления профиля");
+        await api.updateMe({ name: formData.name, phone: formData.phone });
+        setCurrentUser((prev: any) => ({ ...prev, name: formData.name, phone: formData.phone }));
       }
-      
-      
+
       if (formData.currentPassword && formData.newPassword) {
         if (formData.newPassword !== formData.confirmPassword) {
           throw new Error("Новые пароли не совпадают");
         }
-        const res = await fetch("http://localhost:5000/api/auth/password", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ currentPassword: formData.currentPassword, newPassword: formData.newPassword })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Ошибка изменения пароля");
+        // Смена пароля недоступна в демо-версии
       }
-      
-      setMsg("Профиль успешно обновлен!");
+
+      setMsg("Профиль обновлён (демо)");
       setIsEditing(false);
       setFormData(prev => ({ ...prev, currentPassword: "", newPassword: "", confirmPassword: "" }));
       setTimeout(()=>setMsg(""), 3000);
@@ -156,7 +116,7 @@ const ProfilePage: React.FC = () => {
           <div className="relative mb-6 group">
             <div className="w-32 h-32 rounded-full overflow-hidden border-4" style={{ borderColor: 'var(--color-border2)' }}>
               {currentUser.avatar_url ? (
-                <img src={`http://localhost:5000${currentUser.avatar_url}`} alt="Avatar" className="w-full h-full object-cover" />
+                <img src={currentUser.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full bg-dark-400 flex items-center justify-center">
                   <User size={64} className="text-gray-400" />

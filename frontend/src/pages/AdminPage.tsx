@@ -23,49 +23,20 @@ const AdminPage: React.FC = () => {
 
   const handleProductSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMsg('');
-    const fd = new FormData();
-    Object.entries(productForm).forEach(([k,v]) => fd.append(k, v));
-    if (productImg) fd.append('image', productImg);
-
-    try {
-      
-      const token = localStorage.getItem('token');
-      const res = await fetch('http://localhost:5000/api/products', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-        body: fd
-      });
-      if (!res.ok) throw new Error('Ошибка при добавлении товара');
-      setMsg('Товар успешно добавлен!');
-      setProductForm({ name: '', description: '', price: '', oldPrice: '', brand: '', article: '', categoryId: '', subcategoryId: '' });
-      setProductImg(null);
-    } catch (err: any) {
-      setMsg(err.message);
-    }
+    void productImg;
+    await new Promise((r) => setTimeout(r, 300));
+    setMsg('Демо-режим: изменение каталога доступно только с подключённым бэкендом.');
+    setProductForm({ name: '', description: '', price: '', oldPrice: '', brand: '', article: '', categoryId: '', subcategoryId: '' });
+    setProductImg(null);
   };
 
   const handleNewsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMsg('');
-    const fd = new FormData();
-    Object.entries(newsForm).forEach(([k,v]) => fd.append(k, v));
-    if (newsImg) fd.append('image', newsImg);
-
-    try {
-      const token = localStorage.getItem('token');
-      const res = await fetch('http://localhost:5000/api/news', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-        body: fd
-      });
-      if (!res.ok) throw new Error('Ошибка при добавлении новости');
-      setMsg('Новость успешно добавлена!');
-      setNewsForm({ title: '', excerpt: '', content: '', category: 'События' });
-      setNewsImg(null);
-    } catch (err: any) {
-      setMsg(err.message);
-    }
+    void newsImg;
+    await new Promise((r) => setTimeout(r, 300));
+    setMsg('Демо-режим: публикация новостей доступна только с подключённым бэкендом.');
+    setNewsForm({ title: '', excerpt: '', content: '', category: 'События' });
+    setNewsImg(null);
   };
 
   return (

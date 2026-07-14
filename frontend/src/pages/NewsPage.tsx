@@ -29,24 +29,13 @@ const NewsPage: React.FC = () => {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
-  const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
-
-  React.useEffect(() => {
-    fetch('http://localhost:5000/api/news')
-      .then(res => res.json())
-      .then(data => {
-        
-        setNewsItems(data.map((item: any) => ({
-          id: item.id,
-          title: item.title,
-          date: new Date(item.created_at).toLocaleDateString(),
-          image: item.image_url ? `http://localhost:5000${item.image_url}` : '',
-          excerpt: item.excerpt,
-          category: item.category
-        })));
-      })
-      .catch(console.error);
-  }, []);
+  // Демо-режим: статичные новости (без бэкенда)
+  const newsItems: NewsItem[] = [
+    { id: 1, title: "Новое поступление оригинальных запчастей для BMW", date: "12.06.2026", image: bmw_news, excerpt: "На склад поступила крупная партия оригинальных деталей подвески и тормозной системы для BMW 3 и 5 серии.", category: "Поступления" },
+    { id: 2, title: "Скидка 20% на моторные масла и фильтры", date: "05.06.2026", image: maslo_filter, excerpt: "До конца месяца — комплекты для планового ТО (масло + масляный фильтр) со скидкой 20%.", category: "Акции" },
+    { id: 3, title: "Открылся новый пункт выдачи и автосервис", date: "28.05.2026", image: new_service, excerpt: "Расширяем сеть: теперь забрать заказ и записаться на сервис можно в новом центре обслуживания.", category: "События" },
+    { id: 4, title: "Расширили каталог деталей для Mercedes-Benz", date: "20.05.2026", image: mercedes_news, excerpt: "Добавили сотни позиций по кузовным деталям и электрике для актуальных моделей Mercedes-Benz.", category: "Поступления" },
+  ];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
